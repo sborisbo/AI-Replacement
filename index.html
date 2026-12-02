@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИИ-Барометр: Когда ИИ заменит вашу профессию?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          AI
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">ИИ-Барометр 2026</h1>
+          <p class="text-xs text-slate-500">Оценка риска автоматизации и карьерный навигатор</p>
+        </div>
+      </div>
+      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+        Бесплатный тест
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl w-full mx-auto px-4 py-8 flex-grow">
+    
+    <!-- STEP 1: Profession Input -->
+    <section id="step-1" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 fade-in">
+      <div class="mb-6">
+        <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Шаг 1 из 2</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          Сколько лет осталось вашей профессии до замены ИИ?
+        </h2>
+        <p class="text-slate-600 mt-2 text-sm sm:text-base">
+          Укажите вашу текущую специальность и ответьте на 4 коротких вопроса, чтобы получить прогноз и список профессий будущего для перехода.
+        </p>
+      </div>
+
+      <div class="relative mb-5">
+        <label for="profession-input" class="block text-sm font-semibold text-slate-700 mb-2">
+          Ваша профессия или должность
+        </label>
+        <input
+          type="text"
+          id="profession-input"
+          autocomplete="off"
+          placeholder="Например: бухгалтер, программист, юрист, водитель, дизайнер..."
+          class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base transition"
+        />
+        <!-- Autocomplete dropdown -->
+        <ul id="suggestions-list" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto z-20 divide-y divide-slate-100"></ul>
+      </div>
+
+      <!-- Popular tags -->
+      <div class="mb-8">
+        <p class="text-xs font-medium text-slate-500 mb-2.5">Популярные варианты:</p>
+        <div class="flex flex-wrap gap-2" id="quick-tags"></div>
+      </div>
+
+      <button
+        id="to-step-2-btn"
+        class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base cursor-pointer"
+      >
+        <span>Перейти к вопросам</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+      </button>
+      <p id="step-1-error" class="text-red-600 text-sm mt-2 hidden">Пожалуйста, введите название вашей профессии.</p>
+    </section>
+
+    <!-- STEP 2: 4 Clarifying Questions -->
+    <section id="step-2" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 fade-in">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Шаг 2 из 2</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+            Уточним детали вашей работы
+          </h2>
+          <p class="text-sm text-slate-500 mt-0.5">Профессия: <strong id="selected-prof-label" class="text-slate-800"></strong></p>
+        </div>
+        <button id="back-to-step-1" class="text-sm text-slate-500 hover:text-slate-800 underline cursor-pointer">Изменить</button>
+      </div>
+
+      <div class="space-y-6">
+        <!-- Q1 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex justify-between items-center mb-2">
+            <label class="font-semibold text-slate-800 text-sm sm:text-base">
+              1. Какая доля ваших задач состоит из рутины и шаблонов?
+            </label>
+            <span id="q1-val" class="text-sm font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md">50%</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">Отчёты, переписка, типовые расчёты, поиск информации, ввод данных.</p>
+          <input type="range" id="q1-routine" min="10" max="95" step="5" value="50" class="w-full cursor-pointer" />
+          <div class="flex justify-between text-xs text-slate-400 mt-1">
+            <span>Почти нет (10%)</span>
+            <span>Половина (50%)</span>
+            <span>Почти всё (95%)</span>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <label class="block font-semibold text-slate-800 text-sm sm:text-base mb-2">
+            2. Насколько критично живое человеческое общение, переговоры и эмпатия?
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="q2-empathy" value="low" class="peer sr-only" />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Минимально</div>
+                <div class="text-xs text-slate-500 mt-0.5">Работаю в основном с экраном/документами</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="q2-empathy" value="medium" class="peer sr-only" checked />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Умеренно</div>
+                <div class="text-xs text-slate-500 mt-0.5">Созвоны с командой и клиентами</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="q2-empathy" value="high" class="peer sr-only" />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Критически важно</div>
+                <div class="text-xs text-slate-500 mt-0.5">Сложные переговоры, доверие, уход</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <label class="block font-semibold text-slate-800 text-sm sm:text-base mb-2">
+            3. Требует ли работа физического присутствия и ручного труда?
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="q3-physical" value="none" class="peer sr-only" checked />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Нет (100% цифра)</div>
+                <div class="text-xs text-slate-500 mt-0.5">Можно работать полностью удалённо</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="q3-physical" value="partial" class="peer sr-only" />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Частично</div>
+                <div class="text-xs text-slate-500 mt-0.5">Выезды, контроль на местах, встречи</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="q3-physical" value="high" class="peer sr-only" />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Да, постоянно</div>
+                <div class="text-xs text-slate-500 mt-0.5">Работа руками, с техникой или людьми</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+          <label class="block font-semibold text-slate-800 text-sm sm:text-base mb-2">
+            4. Как вы сейчас используете нейросети в работе?
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="q4-ai" value="none" class="peer sr-only" />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Не использую</div>
+                <div class="text-xs text-slate-500 mt-0.5">Работаю по старинке</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="q4-ai" value="basic" class="peer sr-only" checked />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Иногда для текстов/идей</div>
+                <div class="text-xs text-slate-500 mt-0.5">ChatGPT / Gemini как помощник</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="q4-ai" value="pro" class="peer sr-only" />
+              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
+                <div class="font-semibold text-sm text-slate-800">Активно автоматизирую</div>
+                <div class="text-xs text-slate-500 mt-0.5">Встроил ИИ в ежедневные процессы</div>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="calculate-btn"
+        class="mt-8 w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base cursor-pointer"
+      >
+        <span>Рассчитать прогноз</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+      </button>
+    </section>
+
+    <!-- STEP 3: Result Dashboard -->
+    <section id="step-3" class="hidden space-y-6 fade-in">
+      <!-- Main Score Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Результат анализа</span>
+            <h2 id="res-prof-title" class="text-2xl font-extrabold text-slate-900 mt-0.5">Профессия</h2>
+          </div>
+          <span id="res-risk-badge" class="px-3 py-1 rounded-full text-sm font-bold">
+            Уровень риска
+          </span>
+        </div>
+
+        <!-- Big Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Горизонт массовой замены ИИ</div>
+            <div id="res-years" class="text-3xl sm:text-4xl font-extrabold text-blue-600 mt-1">3–5 лет</div>
+            <div id="res-year-target" class="text-xs text-slate-500 mt-1">Ориентировочно к 2029–2031 году</div>
+          </div>
+
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Индекс уязвимости</span>
+              <span id="res-percent-text" class="text-lg font-extrabold text-slate-900">68%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-3 mt-3 overflow-hidden">
+              <div id="res-progress-bar" class="h-3 rounded-full transition-all duration-700 bg-blue-600" style="width: 68%"></div>
+            </div>
+            <p id="res-ai-bonus" class="text-xs text-slate-500 mt-2.5"></p>
+          </div>
+        </div>
+
+        <!-- Explanation -->
+        <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-4 sm:p-5">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-1.5">Почему такой прогноз?</h3>
+          <p id="res-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Career Pivot Recommendations -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="mb-5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Карьерный навигатор</span>
+          <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">На что стоит сменить или трансформировать профессию</h3>
+          <p class="text-sm text-slate-500 mt-1">Направления, где ваш текущий опыт станет преимуществом, а ИИ будет инструментом, а не конкурентом:</p>
+        </div>
+
+        <div id="res-pivots" class="space-y-4"></div>
+
+        <!-- 6-month Action Plan -->
+        <div class="mt-6 pt-6 border-t border-slate-100">
+          <h4 class="font-bold text-slate-900 text-sm sm:text-base mb-3">Что сделать в ближайшие 6 месяцев:</h4>
+          <ul id="res-roadmap" class="space-y-2 text-sm text-slate-700"></ul>
+        </div>
+      </div>
+
+      <!-- Share & Restart Actions -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <button
+          id="copy-share-btn"
+          class="w-full sm:w-auto flex-1 py-3 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+          <span id="copy-btn-text">Скопировать результат для комментариев</span>
+        </button>
+
+        <button
+          id="restart-btn"
+          class="w-full sm:w-auto py-3 px-5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl transition text-sm sm:text-base cursor-pointer"
+        >
+          Проверить другую профессию
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white py-5 mt-10">
+    <div class="max-w-3xl mx-auto px-4 text-center text-xs text-slate-500">
+      Прогноз основан на аналитике темпов внедрения генеративного ИИ и робототехники (2026). Используйте результат как ориентир для развития навыков.
+    </div>
+  </footer>
+
+  <script>
+    // База профессий (базовый риск 0-100, категория, пояснение и рекомендации по переходу)
+    const PROFESSIONS_DB = [
+      {
+        name: "Копирайтер / Контент-менеджер",
+        keywords: ["копирайтер", "редактор", "контент", "журналист", "смм", "smm", "текст", "автор"],
+        baseRisk: 86,
+        reason: "Генеративные модели уже пишут, адаптируют и переводят коммерческие тексты быстрее и дешевле человека. В ближайшие 2–3 года выживут только авторы с уникальной экспертизой, личным брендом и навыком фактчекинга.",
+        pivots: [
+          { title: "AI-редактор и продюсер контента", desc: "Управление сеткой нейросетей для создания контента, проверка фактов (fact-checking) и настройка редакционной политики брендов." },
+          { title: "Бренд-стратег и сторителлер", desc: "Создание смыслов, интервью с реальными экспертами и построение комьюнити, где люди покупают доверие к человеку." },
+          { title: "Промпт-инженер для маркетинговых команд", desc: "Разработка библиотек промптов и автоматизированных контент-воронок под стиль конкретной компании." }
+        ]
+      },
+      {
+        name: "Переводчик",
+        keywords: ["переводчик", "лингвист", "локализация"],
+        baseRisk: 88,
+        reason: "Синхронный и письменный перевод с помощью ИИ уже достиг уровня носителя в большинстве языковых пар. Классический перевод документов и субтитров почти полностью переходит к алгоритмам.",
+        pivots: [
+          { title: "Специалист по культурной адаптации и локализации", desc: "Адаптация игр, кино и сложных маркетинговых кампаний с учётом культурного кода и юмора." },
+          { title: "Переводчик-эксперт в узких доменах (медицина, право, дипломатия)", desc: "Сопровождение сделок и переговоров высокого уровня, где цена ошибки слишком велика для автономного ИИ." },
+          { title: "Тренер и оценщик языковых моделей (AI Linguistic Evaluator)", desc: "Обучение и тестирование качества мультиязычных нейросетей." }
+        ]
+      },
+      {
+        name: "Бухгалтер / Финансовый клерк",
+        keywords: ["бухгалтер", "учет", "аудитор", "расчетчик", "счетовод", "экономист"],
+        baseRisk: 82,
+        reason: "Первичная документация, сверка счетов, расчёт налогов и типовая отчётность идеально алгоритмизируются. ИИ-агенты уже интегрируются напрямую в ERP и банковские системы.",
+        pivots: [
+          { title: "Финансовый аналитик и бизнес-партнёр (FP&A)", desc: "Стратегическое планирование, сценарное моделирование и поиск точек роста прибыли на основе данных, собранных ИИ." },
+          { title: "Налоговый консультант по сложным структурам", desc: "Оптимизация налогообложения, международное право и защита интересов бизнеса при проверках." },
+          { title: "Специалист по автоматизации финучёта", desc: "Внедрение и настройка ИИ-модулей в ERP/1С/SAP для финансового контроля." }
+        ]
+      },
+      {
+        name: "Оператор колл-центра / Специалист поддержки",
+        keywords: ["оператор", "поддержка", "саппорт", "support", "консультант", "менеджер по работе с клиентами"],
+        baseRisk: 90,
+        reason: "Голосовые и текстовые ИИ-агенты нового поколения решают до 85% обращений первой и второй линии без очередей, с доступом ко всем базам знаний и CRM.",
+        pivots: [
+          { title: "Менеджер по клиентскому успеху (Customer Success Manager)", desc: "Работа с ключевыми VIP-клиентами, удержание, развитие долгосрочных отношений и решение нестандартных конфликтов." },
+          { title: "Архитектор ИИ-ботов и баз знаний", desc: "Обучение корпоративных ИИ-ассистентов, анализ диалогов и улучшение сценариев автоматической поддержки." },
+          { title: "Контролёр качества и тренер клиентского сервиса", desc: "Аудит сложных кейсов, с которыми не справился ИИ, и настройка стандартов коммуникации." }
+        ]
+      },
+      {
+        name: "Программист / Разработчик ПО",
+        keywords: ["программист", "разработчик", "developer", "frontend", "backend", "фронтенд", "бэкенд", "айти", "it", "кодер"],
+        baseRisk: 64,
+        reason: "Написание типового кода, вёрстка и тесты уже на 60–70% выполняются ИИ-ассистентами. Спрос на джуниор-разработчиков падает, но инженеры, понимающие архитектуру и бизнес-задачи, становятся в разы продуктивнее.",
+        pivots: [
+          { title: "AI-инженер и интегратор LLM-агентов", desc: "Построение мультиагентных систем, RAG-пайплайнов и внедрение моделей в продукты компании." },
+          { title: "Системный архитектор / Tech Lead", desc: "Проектирование высоконагруженных систем, безопасность, выбор технологий и ревью кода, сгенерированного нейросетями." },
+          { title: "Продуктовый инженер (Product Engineer)", desc: "Соединение разработки с глубоким пониманием бизнеса и быстрым прототипированием гипотез." }
+        ]
+      },
+      {
+        name: "Графический дизайнер / Иллюстратор",
+        keywords: ["дизайнер", "иллюстратор", "веб-дизайнер", "ui", "ux", "художник", "график"],
+        baseRisk: 74,
+        reason: "Генерация баннеров, иконок, стоковых иллюстраций и базовых макетов занимает секунды. Заказчики перестают платить за «отрисовку руками», но готовы платить за вкус, концепцию и целостный визуальный стиль.",
+        pivots: [
+          { title: "Арт-директор с ИИ-пайплайном", desc: "Создание визуальных концепций брендов, управление генерацией и доведение материалов до коммерческого идеала." },
+          { title: "UX-исследователь и проектировщик сложных интерфейсов", desc: "Глубокое изучение поведения пользователей, проектирование логики сложных сервисов и дизайн-систем." },
+          { title: "Специалист по AI-видео и моушн-дизайну", desc: "Создание рекламных роликов и визуальных эффектов с помощью генеративных видеомоделей." }
+        ]
+      },
+      {
+        name: "Юрист / Юрисконсульт",
+        keywords: ["юрист", "адвокат", "юрисконсульт", "право", "нотариус"],
+        baseRisk: 68,
+        reason: "Проверка типовых договоров, поиск судебной практики и составление исков уже автоматизируются специализированными юридическими ИИ. Однако представительство в суде и сложные сделки требуют ответственности человека.",
+        pivots: [
+          { title: "Юрист по ИИ, интеллектуальной собственности и данным", desc: "Сопровождение технологических компаний, защита авторских прав при работе с нейросетями и комплаенс." },
+          { title: "Судебный представитель и медиатор", desc: "Ведение сложных споров, переговоры и защита интересов в суде, где важна психология и стратегия." },
+          { title: "Специалист по LegalTech", desc: "Автоматизация договорной работы и внедрение ИИ-инструментов в юридические департаменты." }
+        ]
+      },
+      {
+        name: "Маркетолог / Таргетолог",
+        keywords: ["маркетолог", "таргетолог", "директолог", "seo", "сео", "трафик", "реклама"],
+        baseRisk: 72,
+        reason: "Рекламные платформы уже сами подбирают аудитории, ставки и генерируют креативы. Ручная настройка кампаний уходит в прошлое, на первый план выходит стратегия и экономика продукта.",
+        pivots: [
+          { title: "Growth-маркетолог / Директор по росту", desc: "Управление всей воронкой продаж, юнит-экономикой, удержанием клиентов и тестированием новых каналов." },
+          { title: "Аналитик данных и атрибуции", desc: "Глубокая сквозная аналитика, работа с big data и построение предиктивных моделей спроса." },
+          { title: "Продюсер комьюнити и инфлюенс-маркетинга", desc: "Построение живых сообществ и коллабораций с лидерами мнений, куда алгоритмы не имеют прямого доступа." }
+        ]
+      },
+      {
+        name: "Водитель / Дальнобойщик / Курьер",
+        keywords: ["водитель", "таксист", "дальнобойщик", "курьер", "шофер", "логист"],
+        baseRisk: 58,
+        reason: "Беспилотные грузовики и роботакси активно масштабируются на магистралях и в крупных городах, однако в сложных погодных условиях, при погрузке и нестандартной доставке человек останется востребованным ещё 6–10 лет.",
+        pivots: [
+          { title: "Оператор-диспетчер автономного транспорта", desc: "Удалённый
