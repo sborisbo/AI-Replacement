@@ -4,404 +4,740 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ИИ-Барометр: Когда ИИ заменит вашу профессию?</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', sans-serif;
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .fade-in {
-      animation: fadeIn 0.35s ease-out forwards;
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .header-inner {
+      max-width: 768px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    input[type="range"] {
-      accent-color: #2563eb;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .brand-title { font-weight: 700; font-size: 17px; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: #64748b; }
+    .badge-top {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+    }
+    main {
+      max-width: 768px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+      flex: 1;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+    .step-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #2563eb;
+    }
+    h2 {
+      margin: 6px 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+    .lead {
+      margin: 0 0 22px;
+      color: #475569;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    label.field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 16px;
+      color: #0f172a;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .suggestions {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .suggestions li {
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .suggestions li:last-child { border-bottom: none; }
+    .suggestions li:hover { background: #eff6ff; color: #1d4ed8; }
+    .tags-block { margin: 18px 0 24px; }
+    .tags-title { font-size: 12px; color: #64748b; margin-bottom: 8px; font-weight: 500; }
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid #e2e8f0;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tag-btn:hover { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success {
+      flex: 1;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: #059669;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-success:hover { background: #047857; }
+    .btn-secondary {
+      padding: 13px 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .error-text { color: #dc2626; font-size: 13px; margin-top: 8px; }
+    .q-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .q-val {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .q-sub { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+    input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+      h2 { font-size: 22px; }
+      .card { padding: 20px; }
+    }
+    .opt-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .risk-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 18px 0;
+    }
+    @media (max-width: 600px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .metric-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+    .metric-big { font-size: 32px; font-weight: 800; color: #2563eb; margin-top: 4px; }
+    .metric-small { font-size: 12px; color: #64748b; margin-top: 6px; }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill { height: 100%; background: #2563eb; border-radius: 999px; transition: width 0.4s ease; }
+    .reason-box {
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #1e293b;
+    }
+    .pivot-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .pivot-title { font-weight: 700; font-size: 15px; color: #0f172a; }
+    .pivot-desc { font-size: 13px; color: #475569; margin-top: 4px; line-height: 1.45; }
+    .actions-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #64748b;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 13px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
-
-  <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-          AI
-        </div>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">AI</div>
         <div>
-          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">ИИ-Барометр 2026</h1>
-          <p class="text-xs text-slate-500">Оценка риска автоматизации и карьерный навигатор</p>
+          <div class="brand-title">ИИ-Барометр 2026</div>
+          <div class="brand-sub">Оценка риска автоматизации и карьерный навигатор</div>
         </div>
       </div>
-      <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-        Бесплатный тест
-      </span>
+      <span class="badge-top">Бесплатный тест</span>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="max-w-3xl w-full mx-auto px-4 py-8 flex-grow">
-    
-    <!-- STEP 1: Profession Input -->
-    <section id="step-1" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 fade-in">
-      <div class="mb-6">
-        <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Шаг 1 из 2</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-          Сколько лет осталось вашей профессии до замены ИИ?
-        </h2>
-        <p class="text-slate-600 mt-2 text-sm sm:text-base">
-          Укажите вашу текущую специальность и ответьте на 4 коротких вопроса, чтобы получить прогноз и список профессий будущего для перехода.
-        </p>
+  <main>
+    <!-- ШАГ 1 -->
+    <section id="step-1" class="card">
+      <div class="step-label">Шаг 1 из 2</div>
+      <h2>Сколько лет осталось вашей профессии до замены ИИ?</h2>
+      <p class="lead">
+        Укажите вашу специальность и ответьте на 4 коротких вопроса, чтобы узнать прогноз замены ИИ и варианты направлений для перехода.
+      </p>
+
+      <label class="field-label" for="profession-input">Ваша профессия или должность</label>
+      <input
+        type="text"
+        id="profession-input"
+        autocomplete="off"
+        placeholder="Например: программист, бухгалтер, юрист, маркетолог..."
+      />
+      <ul id="suggestions-list" class="suggestions hidden"></ul>
+      <div id="step-1-error" class="error-text hidden">Пожалуйста, введите название вашей профессии.</div>
+
+      <div class="tags-block">
+        <div class="tags-title">Популярные варианты:</div>
+        <div id="quick-tags" class="tags-wrap"></div>
       </div>
 
-      <div class="relative mb-5">
-        <label for="profession-input" class="block text-sm font-semibold text-slate-700 mb-2">
-          Ваша профессия или должность
-        </label>
-        <input
-          type="text"
-          id="profession-input"
-          autocomplete="off"
-          placeholder="Например: бухгалтер, программист, юрист, водитель, дизайнер..."
-          class="w-full px-4 py-3.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-base transition"
-        />
-        <!-- Autocomplete dropdown -->
-        <ul id="suggestions-list" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-60 overflow-y-auto z-20 divide-y divide-slate-100"></ul>
-      </div>
-
-      <!-- Popular tags -->
-      <div class="mb-8">
-        <p class="text-xs font-medium text-slate-500 mb-2.5">Популярные варианты:</p>
-        <div class="flex flex-wrap gap-2" id="quick-tags"></div>
-      </div>
-
-      <button
-        id="to-step-2-btn"
-        class="w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base cursor-pointer"
-      >
-        <span>Перейти к вопросам</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
-      </button>
-      <p id="step-1-error" class="text-red-600 text-sm mt-2 hidden">Пожалуйста, введите название вашей профессии.</p>
+      <button type="button" id="to-step-2-btn" class="btn-primary">Перейти к вопросам →</button>
     </section>
 
-    <!-- STEP 2: 4 Clarifying Questions -->
-    <section id="step-2" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 fade-in">
-      <div class="mb-6 flex items-center justify-between">
+    <!-- ШАГ 2 -->
+    <section id="step-2" class="card hidden">
+      <div class="top-row" style="border-bottom:none; padding-bottom:0; margin-bottom:18px;">
         <div>
-          <span class="text-xs font-semibold uppercase tracking-wider text-blue-600">Шаг 2 из 2</span>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
-            Уточним детали вашей работы
-          </h2>
-          <p class="text-sm text-slate-500 mt-0.5">Профессия: <strong id="selected-prof-label" class="text-slate-800"></strong></p>
+          <div class="step-label">Шаг 2 из 2</div>
+          <h2 style="margin-bottom:4px;">Уточним детали вашей работы</h2>
+          <div style="font-size:14px; color:#64748b;">
+            Профессия: <strong id="selected-prof-label" style="color:#0f172a;"></strong>
+          </div>
         </div>
-        <button id="back-to-step-1" class="text-sm text-slate-500 hover:text-slate-800 underline cursor-pointer">Изменить</button>
+        <button type="button" id="back-to-step-1" class="link-btn">Изменить</button>
       </div>
 
-      <div class="space-y-6">
-        <!-- Q1 -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div class="flex justify-between items-center mb-2">
-            <label class="font-semibold text-slate-800 text-sm sm:text-base">
-              1. Какая доля ваших задач состоит из рутины и шаблонов?
-            </label>
-            <span id="q1-val" class="text-sm font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md">50%</span>
-          </div>
-          <p class="text-xs text-slate-500 mb-3">Отчёты, переписка, типовые расчёты, поиск информации, ввод данных.</p>
-          <input type="range" id="q1-routine" min="10" max="95" step="5" value="50" class="w-full cursor-pointer" />
-          <div class="flex justify-between text-xs text-slate-400 mt-1">
-            <span>Почти нет (10%)</span>
-            <span>Половина (50%)</span>
-            <span>Почти всё (95%)</span>
-          </div>
+      <div class="q-box">
+        <div class="q-header">
+          <label for="q1-routine">1. Какая доля ваших задач состоит из рутины и шаблонов?</label>
+          <span id="q1-val" class="q-val">50%</span>
         </div>
+        <div class="q-sub">Отчёты, переписка, типовые расчёты, поиск информации, ввод данных.</div>
+        <input type="range" id="q1-routine" min="10" max="95" step="5" value="50" />
+      </div>
 
-        <!-- Q2 -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <label class="block font-semibold text-slate-800 text-sm sm:text-base mb-2">
-            2. Насколько критично живое человеческое общение, переговоры и эмпатия?
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="q2-empathy" value="low" class="peer sr-only" />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Минимально</div>
-                <div class="text-xs text-slate-500 mt-0.5">Работаю в основном с экраном/документами</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="q2-empathy" value="medium" class="peer sr-only" checked />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Умеренно</div>
-                <div class="text-xs text-slate-500 mt-0.5">Созвоны с командой и клиентами</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="q2-empathy" value="high" class="peer sr-only" />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Критически важно</div>
-                <div class="text-xs text-slate-500 mt-0.5">Сложные переговоры, доверие, уход</div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <!-- Q3 -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <label class="block font-semibold text-slate-800 text-sm sm:text-base mb-2">
-            3. Требует ли работа физического присутствия и ручного труда?
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="q3-physical" value="none" class="peer sr-only" checked />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Нет (100% цифра)</div>
-                <div class="text-xs text-slate-500 mt-0.5">Можно работать полностью удалённо</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="q3-physical" value="partial" class="peer sr-only" />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Частично</div>
-                <div class="text-xs text-slate-500 mt-0.5">Выезды, контроль на местах, встречи</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="q3-physical" value="high" class="peer sr-only" />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Да, постоянно</div>
-                <div class="text-xs text-slate-500 mt-0.5">Работа руками, с техникой или людьми</div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <!-- Q4 -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-          <label class="block font-semibold text-slate-800 text-sm sm:text-base mb-2">
-            4. Как вы сейчас используете нейросети в работе?
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="q4-ai" value="none" class="peer sr-only" />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Не использую</div>
-                <div class="text-xs text-slate-500 mt-0.5">Работаю по старинке</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="q4-ai" value="basic" class="peer sr-only" checked />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Иногда для текстов/идей</div>
-                <div class="text-xs text-slate-500 mt-0.5">ChatGPT / Gemini как помощник</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="q4-ai" value="pro" class="peer sr-only" />
-              <div class="p-3 rounded-lg border border-slate-300 bg-white peer-checked:border-blue-600 peer-checked:bg-blue-50/70 text-center transition">
-                <div class="font-semibold text-sm text-slate-800">Активно автоматизирую</div>
-                <div class="text-xs text-slate-500 mt-0.5">Встроил ИИ в ежедневные процессы</div>
-              </div>
-            </label>
-          </div>
+      <div class="q-box">
+        <div class="q-header">2. Насколько критично живое человеческое общение и переговоры?</div>
+        <div class="options-grid">
+          <label class="opt-card"><input type="radio" name="q2-empathy" value="low" /> Минимально</label>
+          <label class="opt-card"><input type="radio" name="q2-empathy" value="medium" checked /> Умеренно</label>
+          <label class="opt-card"><input type="radio" name="q2-empathy" value="high" /> Критически</label>
         </div>
       </div>
 
-      <button
-        id="calculate-btn"
-        class="mt-8 w-full py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-base cursor-pointer"
-      >
-        <span>Рассчитать прогноз</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-      </button>
+      <div class="q-box">
+        <div class="q-header">3. Требует ли работа физического присутствия и ручного труда?</div>
+        <div class="options-grid">
+          <label class="opt-card"><input type="radio" name="q3-physical" value="none" checked /> Нет (цифра)</label>
+          <label class="opt-card"><input type="radio" name="q3-physical" value="partial" /> Частично</label>
+          <label class="opt-card"><input type="radio" name="q3-physical" value="high" /> Да, постоянно</label>
+        </div>
+      </div>
+
+      <div class="q-box">
+        <div class="q-header">4. Как вы сейчас используете нейросети в работе?</div>
+        <div class="options-grid">
+          <label class="opt-card"><input type="radio" name="q4-ai" value="none" /> Не использую</label>
+          <label class="opt-card"><input type="radio" name="q4-ai" value="basic" checked /> Иногда для задач</label>
+          <label class="opt-card"><input type="radio" name="q4-ai" value="pro" /> Активно встроил</label>
+        </div>
+      </div>
+
+      <button type="button" id="calculate-btn" class="btn-primary" style="margin-top:8px;">Рассчитать прогноз</button>
     </section>
 
-    <!-- STEP 3: Result Dashboard -->
-    <section id="step-3" class="hidden space-y-6 fade-in">
-      <!-- Main Score Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+    <!-- ШАГ 3 -->
+    <section id="step-3" class="hidden">
+      <div class="card">
+        <div class="top-row">
           <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Результат анализа</span>
-            <h2 id="res-prof-title" class="text-2xl font-extrabold text-slate-900 mt-0.5">Профессия</h2>
+            <div class="step-label" style="color:#64748b;">Результат анализа</div>
+            <h2 id="res-prof-title" style="margin-bottom:0;">Профессия</h2>
           </div>
-          <span id="res-risk-badge" class="px-3 py-1 rounded-full text-sm font-bold">
-            Уровень риска
-          </span>
+          <span id="res-risk-badge" class="risk-badge">Уровень риска</span>
         </div>
 
-        <!-- Big Metrics Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
-          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Горизонт массовой замены ИИ</div>
-            <div id="res-years" class="text-3xl sm:text-4xl font-extrabold text-blue-600 mt-1">3–5 лет</div>
-            <div id="res-year-target" class="text-xs text-slate-500 mt-1">Ориентировочно к 2029–2031 году</div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Горизонт замены ИИ</div>
+            <div id="res-years" class="metric-big">3–5 лет</div>
+            <div id="res-year-target" class="metric-small"></div>
           </div>
 
-          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="flex justify-between items-center">
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Индекс уязвимости</span>
-              <span id="res-percent-text" class="text-lg font-extrabold text-slate-900">68%</span>
+          <div class="metric-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="metric-label">Индекс уязвимости</span>
+              <span id="res-percent-text" style="font-weight:800; font-size:18px;">68%</span>
             </div>
-            <div class="w-full bg-slate-200 rounded-full h-3 mt-3 overflow-hidden">
-              <div id="res-progress-bar" class="h-3 rounded-full transition-all duration-700 bg-blue-600" style="width: 68%"></div>
+            <div class="progress-track">
+              <div id="res-progress-bar" class="progress-fill" style="width:68%;"></div>
             </div>
-            <p id="res-ai-bonus" class="text-xs text-slate-500 mt-2.5"></p>
+            <div id="res-ai-bonus" class="metric-small"></div>
           </div>
         </div>
 
-        <!-- Explanation -->
-        <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-4 sm:p-5">
-          <h3 class="font-bold text-slate-900 text-sm sm:text-base mb-1.5">Почему такой прогноз?</h3>
-          <p id="res-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+        <div class="reason-box">
+          <div style="font-weight:700; margin-bottom:6px;">Почему такой прогноз?</div>
+          <div id="res-explanation"></div>
         </div>
       </div>
 
-      <!-- Career Pivot Recommendations -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div class="mb-5">
-          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Карьерный навигатор</span>
-          <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">На что стоит сменить или трансформировать профессию</h3>
-          <p class="text-sm text-slate-500 mt-1">Направления, где ваш текущий опыт станет преимуществом, а ИИ будет инструментом, а не конкурентом:</p>
-        </div>
-
-        <div id="res-pivots" class="space-y-4"></div>
-
-        <!-- 6-month Action Plan -->
-        <div class="mt-6 pt-6 border-t border-slate-100">
-          <h4 class="font-bold text-slate-900 text-sm sm:text-base mb-3">Что сделать в ближайшие 6 месяцев:</h4>
-          <ul id="res-roadmap" class="space-y-2 text-sm text-slate-700"></ul>
-        </div>
+      <div class="card">
+        <div class="step-label" style="color:#059669;">Карьерный навигатор</div>
+        <h3 style="margin:6px 0 14px; font-size:20px; font-weight:800;">На что стоит сменить или трансформировать профессию</h3>
+        <div id="res-pivots"></div>
       </div>
 
-      <!-- Share & Restart Actions -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <button
-          id="copy-share-btn"
-          class="w-full sm:w-auto flex-1 py-3 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-          <span id="copy-btn-text">Скопировать результат для комментариев</span>
-        </button>
-
-        <button
-          id="restart-btn"
-          class="w-full sm:w-auto py-3 px-5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl transition text-sm sm:text-base cursor-pointer"
-        >
-          Проверить другую профессию
-        </button>
+      <div class="card">
+        <div class="actions-row">
+          <button type="button" id="copy-share-btn" class="btn-success">
+            <span id="copy-btn-text">Скопировать результат для комментариев</span>
+          </button>
+          <button type="button" id="restart-btn" class="btn-secondary">Проверить другую профессию</button>
+        </div>
       </div>
     </section>
-
   </main>
 
-  <!-- Footer -->
-  <footer class="border-t border-slate-200 bg-white py-5 mt-10">
-    <div class="max-w-3xl mx-auto px-4 text-center text-xs text-slate-500">
-      Прогноз основан на аналитике темпов внедрения генеративного ИИ и робототехники (2026). Используйте результат как ориентир для развития навыков.
-    </div>
-  </footer>
-
   <script>
-    // База профессий (базовый риск 0-100, категория, пояснение и рекомендации по переходу)
-    const PROFESSIONS_DB = [
-      {
-        name: "Копирайтер / Контент-менеджер",
-        keywords: ["копирайтер", "редактор", "контент", "журналист", "смм", "smm", "текст", "автор"],
-        baseRisk: 86,
-        reason: "Генеративные модели уже пишут, адаптируют и переводят коммерческие тексты быстрее и дешевле человека. В ближайшие 2–3 года выживут только авторы с уникальной экспертизой, личным брендом и навыком фактчекинга.",
-        pivots: [
-          { title: "AI-редактор и продюсер контента", desc: "Управление сеткой нейросетей для создания контента, проверка фактов (fact-checking) и настройка редакционной политики брендов." },
-          { title: "Бренд-стратег и сторителлер", desc: "Создание смыслов, интервью с реальными экспертами и построение комьюнити, где люди покупают доверие к человеку." },
-          { title: "Промпт-инженер для маркетинговых команд", desc: "Разработка библиотек промптов и автоматизированных контент-воронок под стиль конкретной компании." }
-        ]
-      },
-      {
-        name: "Переводчик",
-        keywords: ["переводчик", "лингвист", "локализация"],
-        baseRisk: 88,
-        reason: "Синхронный и письменный перевод с помощью ИИ уже достиг уровня носителя в большинстве языковых пар. Классический перевод документов и субтитров почти полностью переходит к алгоритмам.",
-        pivots: [
-          { title: "Специалист по культурной адаптации и локализации", desc: "Адаптация игр, кино и сложных маркетинговых кампаний с учётом культурного кода и юмора." },
-          { title: "Переводчик-эксперт в узких доменах (медицина, право, дипломатия)", desc: "Сопровождение сделок и переговоров высокого уровня, где цена ошибки слишком велика для автономного ИИ." },
-          { title: "Тренер и оценщик языковых моделей (AI Linguistic Evaluator)", desc: "Обучение и тестирование качества мультиязычных нейросетей." }
-        ]
-      },
-      {
-        name: "Бухгалтер / Финансовый клерк",
-        keywords: ["бухгалтер", "учет", "аудитор", "расчетчик", "счетовод", "экономист"],
-        baseRisk: 82,
-        reason: "Первичная документация, сверка счетов, расчёт налогов и типовая отчётность идеально алгоритмизируются. ИИ-агенты уже интегрируются напрямую в ERP и банковские системы.",
-        pivots: [
-          { title: "Финансовый аналитик и бизнес-партнёр (FP&A)", desc: "Стратегическое планирование, сценарное моделирование и поиск точек роста прибыли на основе данных, собранных ИИ." },
-          { title: "Налоговый консультант по сложным структурам", desc: "Оптимизация налогообложения, международное право и защита интересов бизнеса при проверках." },
-          { title: "Специалист по автоматизации финучёта", desc: "Внедрение и настройка ИИ-модулей в ERP/1С/SAP для финансового контроля." }
-        ]
-      },
-      {
-        name: "Оператор колл-центра / Специалист поддержки",
-        keywords: ["оператор", "поддержка", "саппорт", "support", "консультант", "менеджер по работе с клиентами"],
-        baseRisk: 90,
-        reason: "Голосовые и текстовые ИИ-агенты нового поколения решают до 85% обращений первой и второй линии без очередей, с доступом ко всем базам знаний и CRM.",
-        pivots: [
-          { title: "Менеджер по клиентскому успеху (Customer Success Manager)", desc: "Работа с ключевыми VIP-клиентами, удержание, развитие долгосрочных отношений и решение нестандартных конфликтов." },
-          { title: "Архитектор ИИ-ботов и баз знаний", desc: "Обучение корпоративных ИИ-ассистентов, анализ диалогов и улучшение сценариев автоматической поддержки." },
-          { title: "Контролёр качества и тренер клиентского сервиса", desc: "Аудит сложных кейсов, с которыми не справился ИИ, и настройка стандартов коммуникации." }
-        ]
-      },
-      {
-        name: "Программист / Разработчик ПО",
-        keywords: ["программист", "разработчик", "developer", "frontend", "backend", "фронтенд", "бэкенд", "айти", "it", "кодер"],
-        baseRisk: 64,
-        reason: "Написание типового кода, вёрстка и тесты уже на 60–70% выполняются ИИ-ассистентами. Спрос на джуниор-разработчиков падает, но инженеры, понимающие архитектуру и бизнес-задачи, становятся в разы продуктивнее.",
-        pivots: [
-          { title: "AI-инженер и интегратор LLM-агентов", desc: "Построение мультиагентных систем, RAG-пайплайнов и внедрение моделей в продукты компании." },
-          { title: "Системный архитектор / Tech Lead", desc: "Проектирование высоконагруженных систем, безопасность, выбор технологий и ревью кода, сгенерированного нейросетями." },
-          { title: "Продуктовый инженер (Product Engineer)", desc: "Соединение разработки с глубоким пониманием бизнеса и быстрым прототипированием гипотез." }
-        ]
-      },
-      {
-        name: "Графический дизайнер / Иллюстратор",
-        keywords: ["дизайнер", "иллюстратор", "веб-дизайнер", "ui", "ux", "художник", "график"],
-        baseRisk: 74,
-        reason: "Генерация баннеров, иконок, стоковых иллюстраций и базовых макетов занимает секунды. Заказчики перестают платить за «отрисовку руками», но готовы платить за вкус, концепцию и целостный визуальный стиль.",
-        pivots: [
-          { title: "Арт-директор с ИИ-пайплайном", desc: "Создание визуальных концепций брендов, управление генерацией и доведение материалов до коммерческого идеала." },
-          { title: "UX-исследователь и проектировщик сложных интерфейсов", desc: "Глубокое изучение поведения пользователей, проектирование логики сложных сервисов и дизайн-систем." },
-          { title: "Специалист по AI-видео и моушн-дизайну", desc: "Создание рекламных роликов и визуальных эффектов с помощью генеративных видеомоделей." }
-        ]
-      },
-      {
-        name: "Юрист / Юрисконсульт",
-        keywords: ["юрист", "адвокат", "юрисконсульт", "право", "нотариус"],
-        baseRisk: 68,
-        reason: "Проверка типовых договоров, поиск судебной практики и составление исков уже автоматизируются специализированными юридическими ИИ. Однако представительство в суде и сложные сделки требуют ответственности человека.",
-        pivots: [
-          { title: "Юрист по ИИ, интеллектуальной собственности и данным", desc: "Сопровождение технологических компаний, защита авторских прав при работе с нейросетями и комплаенс." },
-          { title: "Судебный представитель и медиатор", desc: "Ведение сложных споров, переговоры и защита интересов в суде, где важна психология и стратегия." },
-          { title: "Специалист по LegalTech", desc: "Автоматизация договорной работы и внедрение ИИ-инструментов в юридические департаменты." }
-        ]
-      },
-      {
-        name: "Маркетолог / Таргетолог",
-        keywords: ["маркетолог", "таргетолог", "директолог", "seo", "сео", "трафик", "реклама"],
-        baseRisk: 72,
-        reason: "Рекламные платформы уже сами подбирают аудитории, ставки и генерируют креативы. Ручная настройка кампаний уходит в прошлое, на первый план выходит стратегия и экономика продукта.",
-        pivots: [
-          { title: "Growth-маркетолог / Директор по росту", desc: "Управление всей воронкой продаж, юнит-экономикой, удержанием клиентов и тестированием новых каналов." },
-          { title: "Аналитик данных и атрибуции", desc: "Глубокая сквозная аналитика, работа с big data и построение предиктивных моделей спроса." },
-          { title: "Продюсер комьюнити и инфлюенс-маркетинга", desc: "Построение живых сообществ и коллабораций с лидерами мнений, куда алгоритмы не имеют прямого доступа." }
-        ]
-      },
-      {
-        name: "Водитель / Дальнобойщик / Курьер",
-        keywords: ["водитель", "таксист", "дальнобойщик", "курьер", "шофер", "логист"],
-        baseRisk: 58,
-        reason: "Беспилотные грузовики и роботакси активно масштабируются на магистралях и в крупных городах, однако в сложных погодных условиях, при погрузке и нестандартной доставке человек останется востребованным ещё 6–10 лет.",
-        pivots: [
-          { title: "Оператор-диспетчер автономного транспорта", desc: "Удалённый
+    (function () {
+      var PROFESSIONS_DB = [
+        {
+          name: "Программист / Разработчик ПО",
+          keywords: ["программист", "разработчик", "developer", "frontend", "backend", "it", "айти", "кодер"],
+          baseRisk: 64,
+          reason: "Типовой код, тесты и базовые функции всё чаще генерируются ИИ, но архитектура систем, безопасность и понимание бизнес-задач остаются за человеком.",
+          pivots: [
+            { title: "AI-инженер и интегратор LLM-агентов", desc: "Внедрение моделей, RAG-поиска и автоматизация процессов в продуктах." },
+            { title: "Системный архитектор / Tech Lead", desc: "Проектирование сложных систем и контроль качества кода, написанного с ИИ." },
+            { title: "Продуктовый инженер", desc: "Быстрая сборка и проверка бизнес-гипотез с помощью нейросетей." }
+          ]
+        },
+        {
+          name: "Бухгалтер / Финансист",
+          keywords: ["бухгалтер", "учет", "аудитор", "финанс", "экономист", "счетовод"],
+          baseRisk: 82,
+          reason: "Первичный учёт, сверки и типовая отчётность легко автоматизируются, а ценность смещается в финансовый анализ и стратегию.",
+          pivots: [
+            { title: "Финансовый аналитик (FP&A)", desc: "Сценарное моделирование, прогнозирование и поиск точек роста бизнеса." },
+            { title: "Налоговый консультант по сложным структурам", desc: "Работа с нестандартными кейсами и защита интересов бизнеса." },
+            { title: "Специалист по автоматизации учёта", desc: "Настройка ИИ и учётных систем под задачи компании." }
+          ]
+        },
+        {
+          name: "Копирайтер / Маркетолог",
+          keywords: ["копирайтер", "маркетолог", "редактор", "контент", "smm", "смм", "реклама", "трафик"],
+          baseRisk: 78,
+          reason: "Черновики текстов, баннеры и базовый подбор аудиторий берёт на себя ИИ, поэтому выигрывают стратегия, смыслы и проверка фактов.",
+          pivots: [
+            { title: "AI-редактор и продюсер контента", desc: "Управление ИИ-потоками контента, фактчекинг и редактура." },
+            { title: "Growth-маркетолог", desc: "Работа с воронкой продаж, удержанием клиентов и юнит-экономикой." },
+            { title: "Бренд-стратег", desc: "Построение доверия, позиционирования и живых сообществ." }
+          ]
+        },
+        {
+          name: "Юрист",
+          keywords: ["юрист", "адвокат", "право", "юрисконсульт"],
+          baseRisk: 68,
+          reason: "Поиск судебной практики и проверка типовых договоров ускоряются ИИ, но сложные переговоры и представительство в суде требуют человека.",
+          pivots: [
+            { title: "Юрист по ИИ и данным", desc: "Сопровождение технологий, комплаенс и интеллектуальная собственность." },
+            { title: "Судебный представитель и медиатор", desc: "Ведение сложных споров и переговоров." },
+            { title: "LegalTech-специалист", desc: "Автоматизация юридических процессов и документооборота." }
+          ]
+        },
+        {
+          name: "Водитель / Логист",
+          keywords: ["водитель", "логист", "курьер", "доставка", "такси", "дальнобойщик"],
+          baseRisk: 56,
+          reason: "Автопилот и оптимизация маршрутов развиваются, но нестандартные ситуации, погрузка и сложные условия требуют участия человека.",
+          pivots: [
+            { title: "Оператор автономного транспорта / диспетчер", desc: "Контроль удалённых систем и решение нестандартных ситуаций." },
+            { title: "Специалист по цепям поставок", desc: "Планирование запасов и логистики с использованием ИИ." },
+            { title: "Мастер по диагностике электроники авто", desc: "Обслуживание современных систем, датчиков и электротранспорта." }
+          ]
+        },
+        {
+          name: "Врач / Специалист в медицине",
+          keywords: ["врач", "доктор", "медик", "медсестра", "стоматолог"],
+          baseRisk: 32,
+          reason: "ИИ помогает в анализе снимков и данных, но юридическая ответственность, процедуры и живой контакт с пациентом сохраняют высокую защиту.",
+          pivots: [
+            { title: "Врач превентивной медицины", desc: "Ведение пациентов на основе аналитики и долгосрочных планов." },
+            { title: "Специалист по внедрению Medical AI", desc: "Валидация и внедрение ИИ-инструментов в клиниках." },
+            { title: "Практикующий специалист ручных и сложных методик", desc: "Направления с высокой физической и клинической точностью." }
+          ]
+        },
+        {
+          name: "Менеджер по продажам",
+          keywords: ["продавец", "менеджер по продажам", "сейлз", "sales", "риелтор"],
+          baseRisk: 54,
+          reason: "Холодные звонки и типовые переписки забирают ИИ-агенты, но крупные сделки и сложные продукты покупают у людей, которым доверяют.",
+          pivots: [
+            { title: "Специалист по крупным B2B-сделкам", desc: "Переговоры с первыми лицами компаний и выстраивание партнёрств." },
+            { title: "Архитектор воронок продаж (RevOps)", desc: "Связка CRM, аналитики и ИИ-агентов для роста конверсии." },
+            { title: "Консультант по сложным продуктам", desc: "Индивидуальный подбор решений под задачи клиента." }
+          ]
+        }
+      ];
+
+      var QUICK_TAGS = [
+        "Программист",
+        "Бухгалтер",
+        "Копирайтер",
+        "Маркетолог",
+        "Юрист",
+        "Водитель",
+        "Менеджер по продажам",
+        "Врач"
+      ];
+
+      var step1 = document.getElementById("step-1");
+      var step2 = document.getElementById("step-2");
+      var step3 = document.getElementById("step-3");
+      var profInput = document.getElementById("profession-input");
+      var suggestionsList = document.getElementById("suggestions-list");
+      var quickTagsContainer = document.getElementById("quick-tags");
+      var step1Error = document.getElementById("step-1-error");
+      var q1Slider = document.getElementById("q1-routine");
+      var q1Val = document.getElementById("q1-val");
+      var lastShareText = "";
+
+      QUICK_TAGS.forEach(function (tag) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tag-btn";
+        btn.textContent = tag;
+        btn.addEventListener("click", function () {
+          profInput.value = tag;
+          step1Error.classList.add("hidden");
+          suggestionsList.classList.add("hidden");
+        });
+        quickTagsContainer.appendChild(btn);
+      });
+
+      profInput.addEventListener("input", function () {
+        var val = profInput.value.trim().toLowerCase();
+        step1Error.classList.add("hidden");
+        if (!val) {
+          suggestionsList.classList.add("hidden");
+          return;
+        }
+        var matches = PROFESSIONS_DB.filter(function (p) {
+          return p.name.toLowerCase().indexOf(val) !== -1 || p.keywords.some(function (k) { return k.indexOf(val) !== -1; });
+        });
+        if (!matches.length) {
+          suggestionsList.classList.add("hidden");
+          return;
+        }
+        suggestionsList.innerHTML = "";
+        matches.forEach(function (m) {
+          var li = document.createElement("li");
+          li.textContent = m.name;
+          li.addEventListener("click", function () {
+            profInput.value = m.name;
+            suggestionsList.classList.add("hidden");
+          });
+          suggestionsList.appendChild(li);
+        });
+        suggestionsList.classList.remove("hidden");
+      });
+
+      q1Slider.addEventListener("input", function () {
+        q1Val.textContent = q1Slider.value + "%";
+      });
+
+      document.getElementById("to-step-2-btn").addEventListener("click", function () {
+        var val = profInput.value.trim();
+        if (!val) {
+          step1Error.classList.remove("hidden");
+          profInput.focus();
+          return;
+        }
+        document.getElementById("selected-prof-label").textContent = val;
+        step1.classList.add("hidden");
+        step2.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("back-to-step-1").addEventListener("click", function () {
+        step2.classList.add("hidden");
+        step1.classList.remove("hidden");
+      });
+
+      function getProfile(name) {
+        var lower = name.toLowerCase();
+        for (var i = 0; i < PROFESSIONS_DB.length; i++) {
+          var item = PROFESSIONS_DB[i];
+          if (item.name.toLowerCase() === lower || item.keywords.some(function (k) { return lower.indexOf(k) !== -1; })) {
+            return item;
+          }
+        }
+        return {
+          name: name,
+          baseRisk: 60,
+          reason: "В профессии «" + name + "» ИИ в первую очередь возьмёт на себя сбор данных, рутину и шаблонные задачи, а преимущество получат те, кто управляет ИИ и решает нестандартные задачи.",
+          pivots: [
+            { title: "Специалист по внедрению ИИ в нише «" + name + "»", desc: "Автоматизация рутинных процессов и обучение команды." },
+            { title: "Эксперт по сложным и нестандартным кейсам", desc: "Работа с задачами без готовых шаблонов, где важна ответственность." },
+            { title: "Консультант и наставник", desc: "Передача практического опыта и живое сопровождение клиентов." }
+          ]
+        };
+      }
+
+      document.getElementById("calculate-btn").addEventListener("click", function () {
+        var rawProf = profInput.value.trim();
+        var profile = getProfile(rawProf);
+
+        var routine = parseInt(q1Slider.value, 10);
+        var empathy = document.querySelector('input[name="q2-empathy"]:checked').value;
+        var physical = document.querySelector('input[name="q3-physical"]:checked').value;
+        var aiSkill = document.querySelector('input[name="q4-ai"]:checked').value;
+
+        var score = profile.baseRisk + Math.round((routine - 50) * 0.3);
+        if (empathy === "low") score += 8;
+        if (empathy === "high") score -= 14;
+        if (physical === "none") score += 7;
+        if (physical === "partial") score -= 6;
+        if (physical === "high") score -= 22;
+
+        var aiText = "";
+        if (aiSkill === "none") {
+          score += 7;
+          aiText = "Без использования ИИ личный риск выше.";
+        } else if (aiSkill === "basic") {
+          aiText = "Базовое использование ИИ даёт небольшой запас времени.";
+        } else {
+          score -= 10;
+          aiText = "Активное применение ИИ снижает ваш личный риск.";
+        }
+
+        score = Math.max(8, Math.min(96, score));
+
+        var yearsText = "3 – 5 лет";
+        var yearTarget = "Ориентировочно к 2029–2031 году";
+        var badgeText = "Выше среднего";
+        var badgeBg = "#fef3c7";
+        var badgeColor = "#92400e";
+
+        if (score >= 80) {
+          yearsText = "1.5 – 3 года";
+          yearTarget = "Ориентировочно к 2028–2029 году";
+          badgeText = "Высокий риск";
+          badgeBg = "#fee2e2";
+          badgeColor = "#b91c1c";
+        } else if (score < 42) {
+          yearsText = "10 – 15+ лет";
+          yearTarget = "После 2036 года";
+          badgeText = "Низкий риск";
+          badgeBg = "#d1fae5";
+          badgeColor = "#047857";
+        } else if (score < 62) {
+          yearsText = "6 – 9 лет";
+          yearTarget = "Ориентировочно к 2032–2035 году";
+          badgeText = "Умеренный риск";
+          badgeBg = "#dbeafe";
+          badgeColor = "#1d4ed8";
+        }
+
+        document.getElementById("res-prof-title").textContent = rawProf;
+        var badgeEl = document.getElementById("res-risk-badge");
+        badgeEl.textContent = badgeText;
+        badgeEl.style.backgroundColor = badgeBg;
+        badgeEl.style.color = badgeColor;
+
+        document.getElementById("res-years").textContent = yearsText;
+        document.getElementById("res-year-target").textContent = yearTarget;
+        document.getElementById("res-percent-text").textContent = score + "%";
+        document.getElementById("res-progress-bar").style.width = score + "%";
+        document.getElementById("res-ai-bonus").textContent = aiText;
+        document.getElementById("res-explanation").textContent = profile.reason;
+
+        var pivotsEl = document.getElementById("res-pivots");
+        pivotsEl.innerHTML = "";
+        profile.pivots.forEach(function (p, idx) {
+          var div = document.createElement("div");
+          div.className = "pivot-item";
+          div.innerHTML = "<div class='pivot-title'>" + (idx + 1) + ". " + p.title + "</div><div class='pivot-desc'>" + p.desc + "</div>";
+          pivotsEl.appendChild(div);
+        });
+
+        lastShareText =
+          "Профессия: " + rawProf + "\n" +
+          "Прогноз замены ИИ: " + yearsText + " (риск " + score + "%)\n" +
+          "Направление роста: " + profile.pivots[0].title + "\n" +
+          window.location.href;
+
+        step2.classList.add("hidden");
+        step3.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("copy-share-btn").addEventListener("click", function () {
+        var btnText = document.getElementById("copy-btn-text");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastShareText).then(function () {
+            btnText.textContent = "Скопировано!";
+            setTimeout(function () { btnText.textContent = "Скопировать результат для комментариев"; }, 2500);
+          });
+        }
+      });
+
+      document.getElementById("restart-btn").addEventListener("click", function () {
+        step3.classList.add("hidden");
+        step1.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>
